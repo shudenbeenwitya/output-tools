@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <?!= HtmlService.createHtmlOutputFromFile("theme").getContent(); ?>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 25px 30px;
+      background: inherit;
+      color: inherit;
+    }
+    label {
+      display: block;
+      margin-top: 15px;
+      font-weight: 600;
+      color: inherit;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 12px;
+      margin-top: 5px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+      box-sizing: border-box;
+    }
+    textarea {
+      resize: vertical;
+    }
+    button {
+      width: 100%;
+      padding: 14px;
+      font-size: 14px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: .2s;
+      background: inherit;
+      margin: 0;
+    }
+    button:hover {
+      background: inherit;
+      color: inherit;
+    }
+    .button-group {
+      margin-top: 25px;
+      display: grid;
+      grid-gap: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header removed -->
+
+  <label>Campaign Code:</label>
+  <input
+    type="text"
+    id="campaignCode"
+    value="<?= cachedCampaign ?>"
+    placeholder="e.g., 1022B">
+
+  <label>Region:</label>
+  <select id="region">
+    <option value="">-- Select Region --</option>
+    <? for (let r in JSON.parse(regionProfiles)) { ?>
+      <option
+        value="<?= r ?>"
+        <?= cachedRegion === r ? 'selected' : '' ?>>
+        <?= r ?>
+      </option>
+    <? } ?>
+  </select>
+
+  <label>Included Countries (editable):</label>
+  <textarea id="included" rows="4"><?= 
+    cachedIncluded ||
+    (cachedRegion
+      ? JSON.parse(defaultIncluded)[cachedRegion].join(',')
+      : '')
+  ?></textarea>
+
+  <div class="button-group">
+    <button onclick="importTranslations()">
+      Import Translations
+    </button>
+    <button onclick="importSRTFiles()">
+      Import SRT Files
+    </button>
+    <button onclick="runAction('duplicatePopulate')">
+      Sheet Duplication
+    </button>
+    <button onclick="runAction('export')">
+      Export CSVs
+    </button>
+    </div>
+<div id="status" style="margin-top:15px;color:inherit;"></div>
+  </div>
+
+  <script>
+    const regionProfiles   = JSON.parse('<?= regionProfiles ?>');
+    const defaultIncluded  = JSON.parse('<?= defaultIncluded ?>');
+
+    const campaignInput    = document.getElementById('campaignCode');
+    const regionSelect     = document.getElementById('region');
+    const includedTextarea = document.getElementById('included');
+
+    function cacheValue(key, value) {
+      google.script.run.setCachedProperty(key, value);
+    }
+
+    function debounce(func, wait) {
+  let timeout;
+  return function(...args) {
+    clearTimeout(timeout);
+    timeout = setTimeout(() => func.apply(this, args), wait);
+  };
+}
+
+campaignInput.addEventListener('input', debounce(() => {
+  cacheValue('campaignCode', campaignInput.value);
+}, 400));
+
+includedTextarea.addEventListener('input', debounce(() => {
+  cacheValue('included', includedTextarea.value);
+}, 400));
+
+
+    includedTextarea.addEventListener('input', () => {
+      cacheValue('included', includedTextarea.value);
+    });
+
+    regionSelect.addEventListener('change', () => {
+      const sel = regionSelect.value;
+      if (!sel) return;
+      const newIncluded = defaultIncluded[sel].join(',');
+      includedTextarea.value = newIncluded;
+      cacheValue('region', sel);
+      cacheValue('included', newIncluded);
+    });
+
+    function runAction(action) {
+  document.getElementById('status').textContent = 'Processing...';
+  google.script.run
+    .withSuccessHandler(msg => {
+      document.getElementById('status').textContent = msg || 'Done!';
+    })
+    .withFailureHandler(err => {
+      document.getElementById('status').textContent = '';
+      alert('Error: ' + err.message);
+    })
+    .runOutputTools(
+      action,
+      campaignInput.value.trim(),
+      regionSelect.value,
+      includedTextarea.value.trim()
+    );
+}
+
+
+    function importTranslations() {
+      google.script.run.importTranslations();
+    }
+
+    function importSRTFiles() {
+      google.script.run.importSRTFiles();
+    }
+  </script>
+</body>
+</html>

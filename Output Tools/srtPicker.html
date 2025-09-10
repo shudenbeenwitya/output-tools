@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <?!= HtmlService.createHtmlOutputFromFile("theme").getContent(); ?>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 25px 30px;
+      background: inherit;
+      color: inherit;
+    }
+    /* Back Button Themed */
+#backButton {
+  margin-bottom: 12px;
+  padding: 8px 14px;
+  font-size: 14px;
+  cursor: pointer;
+  border-radius: 8px;
+  transition: 0.2s;
+  border: 1px solid transparent; /* base border */
+  background: inherit;  /* match current theme */
+  color: inherit;       /* match text color */
+}
+
+#backButton:hover {
+  background: #4CAF50;  /* consistent hover */
+  color: #fff;
+  border-color: #4CAF50;
+}
+
+
+    p { margin: 6px 0; font-size: 14px; }
+
+    /* Upload Row */
+    .upload-row {
+  display: flex;
+  align-items: center;       /* vertical centering */
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.upload-row label {
+  white-space: nowrap;
+  font-weight: 600;
+  color: inherit;
+  margin-bottom: 0;
+}
+
+.upload-row input[type="file"] {
+  flex: 1 1 auto;        /* fill remaining space */
+  min-width: 0;          /* allow shrinking without overflowing */
+  height: 42px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding-left: 6px;
+  padding-right: 6px;
+  font-size: 14px;
+  background: #fff;
+  color: #333;
+  cursor: pointer;
+  box-sizing: border-box;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.upload-row input[type="file"]::-webkit-file-upload-button {
+  margin: 1px 0 0 -4px; /* move 2px left and 1px up */
+  padding: 0 14px;
+  height: 36px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: #fff;
+  color: #333;
+  font-size: 14px;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.upload-row input[type="file"]::-webkit-file-upload-button:hover {
+  background: #4CAF50;
+  color: #fff;
+  border-color: #4CAF50;
+}
+
+.upload-row button {
+  height: 42px;
+  font-size: 10px;
+  padding: 0 12px;
+  border-radius: 8px;
+  flex: 0 0 auto;        /* do not shrink, keep natural width */
+  min-width: 90px;       /* ensure text fits */
+  white-space: nowrap;    /* prevent wrapping */
+}
+
+
+.upload-row button:hover {
+  background: #4CAF50;
+  color: #fff;
+  border-color: #4CAF50;
+}
+
+
+    /* Action Row */
+    .action-row {
+      display: flex;
+      gap: 12px;
+      margin: 16px 0 8px;
+    }
+    .action-row button {
+      height: 36px;
+      border: none;
+      border-radius: 8px;
+      background: inherit;
+      font-size: 14px;
+      cursor: pointer;
+      padding: 0 12px;
+      transition: .2s;
+    }
+    .action-row button:hover {
+      background: inherit;
+      color: inherit;
+    }
+
+    /* SRT List Title */
+    h3 {
+      margin-top: 20px;
+      font-size: 16px;
+      color: inherit;
+    }
+
+    /* Container wrapping toolbar + list */
+    .list-container {
+      width: 100%;
+    }
+
+    /* Toolbar above scroll area */
+    /* Match translation theme colors */
+.file-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  background: inherit; /* uses current theme */
+  border: 1px solid #ccc;
+  border-bottom: none;
+  border-top-left-radius: 8px;
+  border-top-right-radius: 8px;
+}
+
+.file-toolbar button,
+.file-toolbar select {
+  height: 36px;
+  border: none;
+  border-radius: 8px;
+  background: inherit; /* inherit theme */
+  color: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  padding: 0 12px;
+  transition: .2s;
+}
+
+.file-toolbar button:hover,
+.file-toolbar select:hover {
+  background: #4CAF50; /* consistent hover */
+  color: #fff;
+  border-color: #4CAF50;
+}
+
+/* Select All button styling */
+.select-all-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  background: inherit; /* match theme bg */
+  color: inherit;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.select-all-btn:hover {
+  background: #4CAF50;
+  color: #fff;
+  border-color: #4CAF50;
+}
+
+.select-all-btn input {
+  margin: 0;
+  cursor: pointer;
+}
+
+/* File list */
+.file-list {
+  max-height: 300px;
+  overflow-y: auto;
+  border: 1px solid #ccc;
+  border-top: none;
+  border-bottom-left-radius: 8px;
+  border-bottom-right-radius: 8px;
+  background: inherit; /* theme background */
+  color: inherit;
+}
+
+.file-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 12px;
+  border-bottom: 1px solid #eee;
+  font-size: 14px;
+}
+
+.file-row:last-child {
+  border-bottom: none;
+}
+
+.file-row a {
+  font-size: 13px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.file-row a:hover {
+  text-decoration: underline;
+}
+
+  </style>
+</head>
+<body>
+
+  <button id="backButton" onclick="goBack()">← Back</button>
+
+  <p><strong>Folder:</strong> <?= folderName ?></p>
+  <p><strong>Region:</strong> <?= region ?></p>
+
+  <!-- 1) Upload Row -->
+  <div class="upload-row">
+    <label for="srtFiles">Select SRT file(s):</label>
+    <input type="file" id="srtFiles" accept=".srt,.txt" multiple>
+
+    <button onclick="upload()">Upload SRT(s)</button>
+  </div>
+
+  <!-- 2) Action Row -->
+  <div class="action-row">
+    <button onclick="processSelected()">Process Selected</button>
+    <button onclick="duplicateSRTTemplate()">Duplicate SRT Template</button>
+  </div>
+
+  <!-- 3) SRT List with Separate Sticky Toolbar -->
+  <h3>SRT List</h3>
+  <div class="list-container">
+    <div class="file-toolbar">
+      <button class="select-all-btn" onclick="toggleSelectAll(this)">
+        <input type="checkbox"> Select All
+      </button>
+      <button onclick="deleteSelected()">Delete Selected</button>
+      <div class="filter-group">
+        <label for="countryFilter">Filter by:</label>
+        <select id="countryFilter" onchange="filterByCountry()">
+          <option value="">All Countries</option>
+        </select>
+      </div>
+    </div>
+    <div id="fileList" class="file-list">
+      <!-- JS will inject .file-row items here -->
+    </div>
+  </div>
+
+  <script>
+    const folderId       = '<?= folderId ?>';
+    const folderName     = '<?= folderName ?>';
+    const region         = '<?= region ?>';
+    const regionProfiles = JSON.parse('<?= regionProfiles ?>');
+    let allFiles = [];
+
+    function goBack() {
+      google.script.run
+        .withSuccessHandler(()=>google.script.host.close())
+        .showCustomMenu();
+    }
+
+    function loadFiles() {
+      google.script.run
+        .withSuccessHandler(files => {
+          allFiles = files;
+          renderFiles(files);
+          populateFilter();
+        })
+        .getSRTFiles(folderId);
+    }
+
+    function populateFilter() {
+      const sel = document.getElementById('countryFilter');
+      sel.innerHTML = '<option value="">All Countries</option>';
+      (regionProfiles[region] || []).forEach(cc => {
+        const o = document.createElement('option');
+        o.value = cc; o.textContent = cc;
+        sel.appendChild(o);
+      });
+    }
+
+    function renderFiles(files) {
+      const c = document.getElementById('fileList');
+      c.innerHTML = '';
+      if (!files.length) {
+        const msg = document.createElement('div');
+        msg.style.padding = '12px';
+        msg.style.color = '#777';
+        msg.textContent = 'No SRT files found.';
+        c.appendChild(msg);
+        return;
+      }
+      files.forEach(f => {
+        const row = document.createElement('div');
+        row.className = 'file-row';
+        row.innerHTML = `
+          <label>
+            <input type="checkbox" value="${f.id}">
+            ${f.name}
+          </label>
+          <a href="${f.url}" target="_blank">Open</a>
+        `;
+        c.appendChild(row);
+      });
+      document.querySelector('.select-all-btn input').checked = false;
+    }
+
+    function toggleSelectAll(btn) {
+  const chk = btn.querySelector('input');
+  chk.checked = !chk.checked; // toggle button checkbox
+
+  document.querySelectorAll('#fileList input[type="checkbox"]')
+    .forEach(ch => ch.checked = chk.checked);
+}
+
+
+
+    function getSelectedIds() {
+      return Array.from(
+        document.querySelectorAll('#fileList input:checked')
+      ).map(ch => ch.value);
+    }
+
+    function deleteSelected() {
+      const ids = getSelectedIds();
+      if (!ids.length) return alert('Select file(s) to delete.');
+      if (!confirm('Delete selected file(s)?')) return;
+      google.script.run
+        .withSuccessHandler(msg => { alert(msg); loadFiles(); })
+        .deleteSRTFilesByIds(ids);
+    }
+
+    function processSelected() {
+      const ids = getSelectedIds();
+      if (!ids.length) return alert('Select file(s) to process.');
+      google.script.run
+        .withSuccessHandler(msg => alert(msg))
+        .processSelectedSRTs(ids);
+    }
+
+    function upload() {
+      const inp = document.getElementById('srtFiles');
+      if (!inp.files.length) return alert('Please select file(s).');
+      Array.from(inp.files).forEach(file => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          google.script.run
+            .withSuccessHandler(_ => loadFiles())
+            .uploadSRTFile(folderId, e.target.result, file.name);
+        };
+        reader.readAsText(file);
+      });
+      inp.value = '';
+    }
+
+    function filterByCountry() {
+      const val = document.getElementById('countryFilter').value;
+      if (!val) return renderFiles(allFiles);
+      const filtered = allFiles.filter(f => {
+        const m = f.name.match(/[_-]([A-Za-z]{2,5})\.srt$/i);
+        return m && m[1].toUpperCase() === val;
+      });
+      renderFiles(filtered);
+    }
+
+    function duplicateSRTTemplate() {
+  google.script.run
+    .withSuccessHandler(msg => alert(msg))
+    .duplicateSRTTemplate();
+}
+
+
+
+
+    // initialize
+    loadFiles();
+  </script>
+</body>
+</html>
